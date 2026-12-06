@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlantPulse | Real-Time Voice Shopfloor Copilot</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">PP</div>
+      <div>
+        <h1>PlantPulse <span class="tag">Team VoiceSparks</span></h1>
+        <p class="subtitle">Gemini Multimodal Live API &bull; Hinglish / Kannada-English Shopfloor Copilot</p>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <label class="field">
+        <span>Machine Cell</span>
+        <select id="machineSelect">
+          <option value="CNC-LINE2-VF4">CNC-LINE2-VF4 (Haas VF-4SS)</option>
+          <option value="CNC-LINE1-FANUC">CNC-LINE1-FANUC (Fanuc 0i-MF)</option>
+          <option value="CNC-CELL4-MAZAK">CNC-CELL4-MAZAK (Mazak VCN-530C)</option>
+          <option value="LATHE-CELL2-JOBBER">LATHE-CELL2-JOBBER (Jobber XL)</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Voice Language</span>
+        <select id="languageSelect">
+          <option value="auto">Auto (Hinglish / Kannada / EN)</option>
+          <option value="hinglish">Hinglish</option>
+          <option value="kannada">Kannada-English</option>
+          <option value="english">English</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Session Mode</span>
+        <select id="modeSelect">
+          <option value="auto">Auto (Live if Key Set)</option>
+          <option value="live">Gemini Live (gemini-3.8-live)</option>
+          <option value="demo">Offline Demo Simulator</option>
+        </select>
+      </label>
+
+      <div id="statusPill" class="status-pill disconnected">Disconnected</div>
+    </div>
+  </header>
+
+  <section class="telemetry-strip">
+    <div class="metric">
+      <span class="metric-label">Pipeline Mode</span>
+      <strong id="metricMode">—</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">First Audio Latency</span>
+      <strong id="metricLatency">— ms</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Cross-Lang RAG</span>
+      <strong id="metricRag">— ms</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Barge-In Interrupts</span>
+      <strong id="metricBargeIn">0</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Audio Stream</span>
+      <strong id="metricStream">16kHz IN / 24kHz OUT</strong>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <!-- Left Column: Voice Console & Transcript -->
+    <section class="panel voice-panel">
+      <div class="panel-header">
+        <h2>Hands-Free Voice Console</h2>
+        <label class="toggle-inline">
+          <input type="checkbox" id="demoTtsToggle" checked />
+          <span>Speak replies in Demo Mode</span>
+        </label>
+      </div>
+
+      <div class="voice-actions">
+        <button id="connectBtn" class="btn btn-primary">Connect Live Session</button>
+        <button id="micBtn" class="btn btn-mic" disabled>Start Mic (16kHz PCM)</button>
+        <button id="interruptBtn" class="btn btn-warn" disabled>Barge-In / Stop Speech</button>
+      </div>
+
+      <div class="meter-row">
+        <span class="meter-label">Shopfloor Mic Level</span>
+        <div class="meter-track">
+          <div id="micMeterFill" class="meter-fill"></div>
+        </div>
+        <span id="speakingState" class="speaking-badge">Idle</span>
+      </div>
+
+      <div class="scenario-chips">
+        <span class="chips-title">Quick Shopfloor Prompts:</span>
+        <button class="chip" data-prompt="Bhai, Haas machine mein E-402 aa raha hai aur spindle garam ho raha hai">E-402 Hinglish Fault</button>
+        <button class="chip" data-prompt="Sir, Fanuc CNC axis thumba vibration aagtide, E-108 servo error barthide">E-108 Kannada-English</button>
+        <button class="chip" data-prompt="ATC tool changer atak gaya hai mid-cycle mein, hawa pressure kam lag raha hai">ATC Jam (No Code)</button>
+        <button class="chip" data-prompt="E-402 ke liye Jira aur SAP maintenance ticket banao aur spare part order karo">Create Ticket (Read-Back)</button>
+        <button class="chip" data-prompt="Haan confirm karo, dispatch kar do">Confirm Read-Back</button>
+      </div>
+
+      <div id="readbackBanner" class="readback-banner hidden">
+        <div>
+          <strong>Mandatory Safety Read-Back Pending</strong>
+          <p id="readbackText"></p>
+        </div>
+        <button id="confirmReadbackBtn" class="btn btn-confirm">Speak / Confirm Dispatch</button>
+      </div>
+
+      <div id="transcriptBox" class="transcript-box">
+        <div class="msg system">
+          Connect a Live Session or use Offline Demo Simulator. Speak naturally in Hinglish, Kannada-English, or English — interrupt mid-sentence anytime.
+        </div>
+      </div>
+
+      <form id="textForm" class="text-input-row">
+        <input
+          id="textInput"
+          type="text"
+          placeholder="Type Hinglish / Kannada-English / English test query (e.g., 'Spindle coolant barthilla E-402')..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-secondary">Send</button>
+      </form>
+    </section>
+
+    <!-- Right Column: SOP Card & SAP/Jira Tickets -->
+    <section class="right-stack">
+      <div class="panel sop-panel">
+        <div class="panel-header">
+          <h2>Grounded English SOP Card</h2>
+          <span id="sopMatchBadge" class="badge-muted">Awaiting Query</span>
+        </div>
+        <div id="sopContainer" class="sop-empty">
+          Ask about a CNC error code (<code>E-402</code>, <code>E-108</code>, <code>E-215</code>, <code>E-309</code>, <code>E-504</code>) or describe a symptom in Hinglish / Kannada-English to retrieve the official SOP.
+        </div>
+      </div>
+
+      <div class="panel tickets-panel">
+        <div class="panel-header">
+          <h2>Live SAP PM / Jira Maintenance Queue</h2>
+          <button id="refreshTicketsBtn" class="btn btn-small">Refresh</button>
+        </div>
+        <div id="ticketsList" class="tickets-list">
+          <div class="sop-empty">No maintenance tickets dispatched yet.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

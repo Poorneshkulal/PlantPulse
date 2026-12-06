@@ -1,0 +1,57 @@
+{
+  "next_seq": 1042,
+  "tickets": [
+    {
+      "jira_key": "PLANT-1041",
+      "sap_work_order": "SAP-WO-89041",
+      "machine_id": "CNC-LINE2-VF4",
+      "error_code": "E-402",
+      "issue_summary": "Spindle Coolant Pressure Drop & Thermal Overload",
+      "priority": "HIGH",
+      "status": "DISPATCHED",
+      "reported_by": "Shopfloor Operator (Voice)",
+      "safety_readback_verified": true,
+      "confirmation_phrase": "Yes",
+      "spare_part": {
+        "sku": "SKU-COOL-402-PUMP",
+        "name": "Grundfos High-Pressure Coolant Pump & Strainer Kit",
+        "warehouse_bin": "BLR-PLANT2-B14",
+        "status": "RESERVED_FOR_DISPATCH",
+        "remaining_stock": 3
+      },
+      "created_at": "2026-12-06T06:06:49.562542+00:00"
+    }
+  ],
+  "parts": {
+    "SKU-COOL-402-PUMP": {
+      "name": "Grundfos High-Pressure Coolant Pump & Strainer Kit",
+      "warehouse_bin": "BLR-PLANT2-B14",
+      "stock_qty": 3,
+      "unit_price_inr": 18500
+    },
+    "SKU-ENC-108-FAN": {
+      "name": "Fanuc Alpha-i Pulse Coder & Shielded Feedback Cable",
+      "warehouse_bin": "BLR-PLANT2-A03",
+      "stock_qty": 2,
+      "unit_price_inr": 34200
+    },
+    "SKU-ATC-215-SOL": {
+      "name": "5/2-Way Pneumatic ATC Unclamp Solenoid Valve (24V DC)",
+      "warehouse_bin": "BLR-PLANT2-C09",
+      "stock_qty": 7,
+      "unit_price_inr": 4800
+    },
+    "SKU-HYD-309-SEAL": {
+      "name": "Rotary Hydraulic Union Viton Seal & Filter Kit",
+      "warehouse_bin": "BLR-PLANT2-B02",
+      "stock_qty": 5,
+      "unit_price_inr": 6900
+    },
+    "SKU-REL-504-K1": {
+      "name": "Pilz PNOZ Dual-Channel Safety Relay Module",
+      "warehouse_bin": "BLR-PLANT2-E11",
+      "stock_qty": 6,
+      "unit_price_inr": 9200
+    }
+  }
+}
